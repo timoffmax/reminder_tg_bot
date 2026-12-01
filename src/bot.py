@@ -1,6 +1,7 @@
 import logging
 from uuid import uuid4
 from telegram import Update, BotCommand, MenuButtonCommands, InlineQueryResultArticle, InputTextMessageContent
+from telegram.error import BadRequest, NetworkError
 from telegram.ext import (
     Application,
     CommandHandler,
@@ -47,6 +48,26 @@ logger = logging.getLogger(__name__)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Log a network error while polling as one warning line; report every other error in full."""
+    is_network_error = _is_network_error(context.error)
+    is_polling_error = (update is None)
+    is_lost_poll = (is_network_error and is_polling_error)
+
+    if (is_lost_poll is True):
+        # A lost connection while polling is transient and polling retries it, so no traceback.
+        error_name = type(context.error).__name__
+        logger.warning("Telegram network error: %s: %s", error_name, context.error)
+
+    if (is_lost_poll is False):
+        await _report_update_error(update, context)
+
+def _is_network_error(error: object) -> bool:
+    """True for a lost or timed-out connection; BadRequest subclasses NetworkError but is an API answer."""
+    result = (isinstance(error, NetworkError) and (isinstance(error, BadRequest) is False))
+
+    return result
+
+async def _report_update_error(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Log the error and send a telegram message to notify the developer."""
     logger.error("Exception while handling an update:", exc_info=context.error)
     
