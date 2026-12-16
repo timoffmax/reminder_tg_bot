@@ -63,7 +63,7 @@ Expected server setup (all configurable in `bin/deploy.conf`):
 - Remote directory: e.g. `/opt/reminder_tg_bot`
 - Service name: `reminder-bot`
 - A dedicated deploy user
-- The server checkout stays on `master` with no local commits and no changes to tracked files: the scripts refuse another branch, local changes to tracked files and assume-unchanged or skip-worktree flags before they pull with `--ff-only`. Untracked files on the server are allowed.
+- The server checkout stays on `master` with no local commits. Before the update, the scripts refuse another branch, changes to tracked files, tracked files marked assume-unchanged or skip-worktree, and untracked files that the root `.gitignore` of the new commit and `.git/info/exclude` do not ignore. They also refuse a new commit that has a `.gitignore` outside the root. The server fetches `origin/master` and fast-forwards to the exact commit that the local check accepted. After the update, the server `HEAD` must be that commit, with no changes to tracked files, no untracked files (ignored files such as `venv/`, `.env`, `*.log`, `backups/`, `backup/` and `backup.old/` are allowed) and no assume-unchanged or skip-worktree flags. If a check fails, the script stops before it installs dependencies, runs migrations or restarts the service. The scripts do not delete anything on the server. The webhook script `scripts/deploy.sh` runs the same checks on the server, fast-forwards to `origin/master` and requires `HEAD` to equal `origin/master` after the update.
 
 Make sure the service is configured as a systemd service that can be controlled with:
 ```bash

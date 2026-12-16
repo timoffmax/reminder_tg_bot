@@ -4,7 +4,7 @@
 # =====================================================================
 # Manual fallback for the CI deploy (.github/workflows/deploy.yml).
 # Runs only from a clean master checkout that matches origin/master;
-# the server then pulls origin/master. It does not restart the service.
+# the server then pulls origin/master and must end up at the checked commit. It does not restart the service.
 #
 # Usage: bin/deploy-manual
 
@@ -58,7 +58,7 @@ fi
 
 # Push latest code to server
 log_info "Pushing latest code to server..."
-ssh -i "$SERVER_SSH_KEY" "$SERVER_USER@$SERVER_IP" "cd $REMOTE_DIR && test \"\$(git symbolic-ref --short -q HEAD)\" = $DEPLOY_BRANCH && server_status=\$(git status --porcelain --untracked-files=no) && test -z \"\$server_status\" && server_flags=\$(git ls-files -v) && ! printf '%s\\n' \"\$server_flags\" | grep '^[[:lower:]S]' >/dev/null && git pull --ff-only origin $DEPLOY_BRANCH" || deploy_guard_fail "The server checkout in $REMOTE_DIR must be on $DEPLOY_BRANCH, have no uncommitted changes to tracked files, no assume-unchanged or skip-worktree flags, and fast-forward to origin/$DEPLOY_BRANCH."
+update_server_checkout "$DEPLOY_BRANCH"
 
 # Install/update dependencies on server
 log_info "Installing dependencies on server..."

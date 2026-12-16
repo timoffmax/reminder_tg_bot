@@ -42,3 +42,10 @@ id_ed25519*
 # Local dev tooling (not part of the project)
 /bin/commit
 /tools/
+
+# Database backups written on the server by scripts/backup.sh
+/backups/
+
+# Copies that the CI deploy (.github/workflows/deploy.yml) makes on the server
+/backup/
+/backup.old/
