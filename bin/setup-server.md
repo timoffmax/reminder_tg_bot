@@ -42,7 +42,7 @@ This should connect without asking for a password.
 
 ## Deploy Usage
 
-These scripts are the manual fallback for the CI deploy (see [.github/DEPLOYMENT.md](../.github/DEPLOYMENT.md)). Merge the change into `master` and push it first. The scripts run only from a clean `master` checkout that matches `origin/master`, and refuse anything else, `--restart-only` included.
+These scripts are the manual fallback for the CI deploy (see [.github/DEPLOYMENT.md](../.github/DEPLOYMENT.md)). Merge the change into `master` and push it first. The scripts run only from a clean `master` checkout that matches `origin/master`, and refuse anything else, `--restart-only` included. Clean means: no uncommitted changes, no untracked files (ignored files are allowed) and no tracked files marked assume-unchanged or skip-worktree.
 
 Once SSH is working:
 
@@ -63,7 +63,7 @@ Expected server setup (all configurable in `bin/deploy.conf`):
 - Remote directory: e.g. `/opt/reminder_tg_bot`
 - Service name: `reminder-bot`
 - A dedicated deploy user
-- The server checkout stays on `master` with no local commits: the scripts refuse another branch and pull with `--ff-only`
+- The server checkout stays on `master` with no local commits and no changes to tracked files: the scripts refuse another branch, local changes to tracked files and assume-unchanged or skip-worktree flags before they pull with `--ff-only`. Untracked files on the server are allowed.
 
 Make sure the service is configured as a systemd service that can be controlled with:
 ```bash

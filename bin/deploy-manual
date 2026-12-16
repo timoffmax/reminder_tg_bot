@@ -58,7 +58,7 @@ fi
 
 # Push latest code to server
 log_info "Pushing latest code to server..."
-ssh -i "$SERVER_SSH_KEY" "$SERVER_USER@$SERVER_IP" "cd $REMOTE_DIR && test \"\$(git symbolic-ref --short -q HEAD)\" = $DEPLOY_BRANCH && git pull --ff-only origin $DEPLOY_BRANCH" || deploy_guard_fail "The server checkout in $REMOTE_DIR must be on $DEPLOY_BRANCH and fast-forward to origin/$DEPLOY_BRANCH."
+ssh -i "$SERVER_SSH_KEY" "$SERVER_USER@$SERVER_IP" "cd $REMOTE_DIR && test \"\$(git symbolic-ref --short -q HEAD)\" = $DEPLOY_BRANCH && server_status=\$(git status --porcelain --untracked-files=no) && test -z \"\$server_status\" && server_flags=\$(git ls-files -v) && ! printf '%s\\n' \"\$server_flags\" | grep '^[[:lower:]S]' >/dev/null && git pull --ff-only origin $DEPLOY_BRANCH" || deploy_guard_fail "The server checkout in $REMOTE_DIR must be on $DEPLOY_BRANCH, have no uncommitted changes to tracked files, no assume-unchanged or skip-worktree flags, and fast-forward to origin/$DEPLOY_BRANCH."
 
 # Install/update dependencies on server
 log_info "Installing dependencies on server..."
