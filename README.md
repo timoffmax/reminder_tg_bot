@@ -193,7 +193,7 @@ Environment variables (see `.env.example`):
 
 ## Deployment
 
-See [.github/DEPLOYMENT.md](.github/DEPLOYMENT.md) for CI/CD notes and [bin/setup-server.md](bin/setup-server.md) for the SSH-based deploy scripts in `bin/`.
+To deploy, merge the change into `master` and push it: the CI workflow deploys it. CI runs only for the paths listed in DEPLOYMENT.md and does not run Alembic migrations: for a migration, run `bin/deploy` from a clean `master` checkout. See [.github/DEPLOYMENT.md](.github/DEPLOYMENT.md) for CI/CD notes and [bin/setup-server.md](bin/setup-server.md) for the manual fallback scripts in `bin/` (they run only from a clean `master` checkout).
 
 ## Contributing
 
