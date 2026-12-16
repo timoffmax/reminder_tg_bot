@@ -10,7 +10,7 @@ Production deployment is handled by [`.github/workflows/deploy.yml`](workflows/d
 
 > **Before first use, edit the workflow to match your server.** `deploy.yml` hardcodes `PROJECT_PATH="/var/www/reminder_tg_bot"` and the OS user `reminder_bot` (used for `pip`, `setup_db.py` and `chown`); `scripts/reminder-bot.service` hardcodes the same path. Change all of them together, or use the paths below consistently.
 
-An alternative push-based deploy over SSH (no runner required) is available via the scripts in `bin/` — see [bin/setup-server.md](../bin/setup-server.md).
+This CI workflow is the official deploy route: merge the change into `master` and push it. The fallbacks are `bin/deploy` and `bin/deploy-manual` (SSH from your machine, see [bin/setup-server.md](../bin/setup-server.md)) and the webhook in `scripts/webhook_deploy.py`. The `bin/` scripts run only from a clean `master` checkout that matches `origin/master`. CI does not run `alembic upgrade head`, and a change outside the trigger paths (for example a migration in `alembic/versions/`) does not start it: deploy such a change with `bin/deploy`.
 
 > **Security note for public forks**: self-hosted runners should never be exposed to workflows triggered by untrusted contributors. Keep *Settings → Actions → General* configured to require approval for outside collaborators, and restrict which workflows may run on the self-hosted runner.
 

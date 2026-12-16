@@ -42,6 +42,8 @@ This should connect without asking for a password.
 
 ## Deploy Usage
 
+These scripts are the manual fallback for the CI deploy (see [.github/DEPLOYMENT.md](../.github/DEPLOYMENT.md)). Merge the change into `master` and push it first. The scripts run only from a clean `master` checkout that matches `origin/master`, and refuse anything else, `--restart-only` included.
+
 Once SSH is working:
 
 ```bash
@@ -61,6 +63,7 @@ Expected server setup (all configurable in `bin/deploy.conf`):
 - Remote directory: e.g. `/opt/reminder_tg_bot`
 - Service name: `reminder-bot`
 - A dedicated deploy user
+- The server checkout stays on `master` with no local commits: the scripts refuse another branch and pull with `--ff-only`
 
 Make sure the service is configured as a systemd service that can be controlled with:
 ```bash

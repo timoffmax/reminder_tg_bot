@@ -1,15 +1,25 @@
 #!/bin/bash
 # Deployment script for Telegram Reminder Bot
+# Runs on the server (called by scripts/webhook_deploy.py) and deploys only origin/master
+# into a master checkout.
 
 set -e
+
+DEPLOY_BRANCH="master"
 
 echo "Starting deployment..."
 
 # Get the current directory (should be the app directory)
 APP_DIR=$(pwd)
+CURRENT_BRANCH="$(git -C "$APP_DIR" symbolic-ref --short -q HEAD || true)"
+
+if [[ "$CURRENT_BRANCH" != "$DEPLOY_BRANCH" ]]; then
+    echo "[ERROR] Deploy runs only from $DEPLOY_BRANCH (current: ${CURRENT_BRANCH:-detached HEAD}). Check out $DEPLOY_BRANCH in $APP_DIR first."
+    exit 1
+fi
 
 # Pull latest changes as the user who owns the repository
-git pull origin master
+git -C "$APP_DIR" pull --ff-only origin "$DEPLOY_BRANCH"
 
 # Update dependencies as reminder_bot user
 sudo -u reminder_bot $APP_DIR/venv/bin/pip install -r requirements.txt
